@@ -8,23 +8,18 @@ jobs:
       - checkout
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "requirements.txt" }}
-            - v1-dependencies-
+            - v1-deps-{{ checksum "requirements.txt" }}
+            - v1-deps-
       - run:
           name: Install dependencies
-          command: |
-            python -m venv venv
-            . venv/bin/activate
-            pip install -r requirements.txt
+          command: pip install -r requirements.txt
       - save_cache:
           paths:
-            - ./venv
-          key: v1-dependencies-{{ checksum "requirements.txt" }}
+            - /home/circleci/.local/lib/python3.11/site-packages
+          key: v1-deps-{{ checksum "requirements.txt" }}
       - run:
           name: Run tests
-          command: |
-            . venv/bin/activate
-            pytest
+          command: pytest
 
   lint:
     docker:
@@ -33,13 +28,14 @@ jobs:
       - checkout
       - restore_cache:
           keys:
-            - v1-dependencies-{{ checksum "requirements.txt" }}
-            - v1-dependencies-
+            - v1-deps-{{ checksum "requirements.txt" }}
+            - v1-deps-
+      - run:
+          name: Install dependencies
+          command: pip install -r requirements.txt
       - run:
           name: Check code formatting
-          command: |
-            . venv/bin/activate
-            black --check .
+          command: black --check .
 
 workflows:
   build-and-test:
